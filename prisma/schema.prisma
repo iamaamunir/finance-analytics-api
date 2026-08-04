@@ -1,0 +1,143 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+  CASH
+  INVESTMENT
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum BudgetPeriod {
+  MONTHLY
+  WEEKLY
+  YEARLY
+}
+
+enum TokenType {
+  ACCESS          @map("access")
+  REFRESH         @map("refresh")
+  OTP             @map("otp")
+  FORGOT_PASSWORD @map("forgot_password")
+  VERIFY_EMAIL    @map("verify_email")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  emailVerified Boolean @default(false)
+  firstName String
+  lastName String
+  phoneNumber String?
+  password  String
+  role Role @default(USER)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Token   Token[]
+  failedLoginAttempts Int     @default(0)
+  lockedUntil       DateTime?
+  lastLoginAt       DateTime?
+
+   accounts         FinancialAccount[]
+  transactions      Transaction[]
+  budgets           Budget[]
+  categories        Category[]
+
+  // 2FA (worth building in from day one for a finance app)
+  twoFactorEnabled  Boolean   @default(false)
+  twoFactorSecret   String?
+}
+
+
+model FinancialAccount {
+  id            String        @id @default(uuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String        // "Chase Checking"
+  type          AccountType   // CHECKING, SAVINGS, CREDIT_CARD, CASH, INVESTMENT
+  balance       Decimal       @default(0)
+  currency      String        @default("USD")
+  transactions  Transaction[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("financial_accounts")
+}
+
+model Transaction {
+  id            String            @id @default(uuid())
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId     String
+  account       FinancialAccount  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  category      Category?         @relation(fields: [categoryId], references: [id])
+  amount        Decimal
+  type          TransactionType   // INCOME or EXPENSE
+  description   String?
+  occurredAt    DateTime
+  createdAt     DateTime          @default(now())
+
+  @@index([userId, occurredAt])
+  @@map("transactions")
+}
+
+model Budget {
+  id            String     @id @default(uuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category   @relation(fields: [categoryId], references: [id])
+  limitAmount   Decimal
+  period        BudgetPeriod // MONTHLY, WEEKLY, YEARLY
+  startDate     DateTime
+  endDate       DateTime?
+
+  @@map("budgets")
+}
+
+model Category {
+  id          String        @id @default(uuid())
+  userId      String?       // null = default/system category, non-null = user-created
+  user        User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  icon        String?
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("categories")
+}
+
+model Token {
+  token     String    @unique
+  userId    String
+  expiresAt DateTime
+  blackList Boolean   @default(false)
+  type      TokenType @default(ACCESS)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
