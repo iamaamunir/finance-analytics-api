@@ -13,4 +13,12 @@ export class UserService {
   async findUserByEmail(email: string) {
     return this.databaseService.user.findUnique({ where: { email } });
   }
+
+  async updateUser(userId: string, updateUserDto: any) {
+    return await this.databaseService.user.update({
+      where: { id: userId },
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: updateUserDto,
+    });
+  }
 }

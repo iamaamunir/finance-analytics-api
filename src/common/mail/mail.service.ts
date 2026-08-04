@@ -20,8 +20,6 @@ export class MailService {
         html,
       });
 
-      
-      this.logger.log('Email sent successfully');
       return response;
     } catch (error) {
       this.logger.error('Error sending email:', error);
