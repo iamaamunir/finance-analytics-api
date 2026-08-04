@@ -23,6 +23,12 @@ let UserService = class UserService {
     async findUserByEmail(email) {
         return this.databaseService.user.findUnique({ where: { email } });
     }
+    async updateUser(userId, updateUserDto) {
+        return await this.databaseService.user.update({
+            where: { id: userId },
+            data: updateUserDto,
+        });
+    }
 };
 exports.UserService = UserService;
 exports.UserService = UserService = __decorate([

@@ -50,15 +50,38 @@ const bcrypt = __importStar(require("bcryptjs"));
 const user_service_1 = require("../user/user.service");
 const token_service_1 = require("../../lib/token/token.service");
 const exclude_fields_1 = require("../../common/utils/exclude-fields");
+const mail_service_1 = require("../../common/mail/mail.service");
+const crypto = __importStar(require("crypto"));
+const redis_service_1 = require("../../common/redis/redis.service");
 let AuthService = AuthService_1 = class AuthService {
     userService;
     configService;
     tokenService;
+    mailService;
+    redisService;
     logger = new common_1.Logger(AuthService_1.name, { timestamp: true });
-    constructor(userService, configService, tokenService) {
+    constructor(userService, configService, tokenService, mailService, redisService) {
         this.userService = userService;
         this.configService = configService;
         this.tokenService = tokenService;
+        this.mailService = mailService;
+        this.redisService = redisService;
+    }
+    async sendVerificationEmailLink(userId, email) {
+        const token = crypto.randomBytes(32).toString('hex');
+        await this.redisService.set(`email_verification:${token}`, userId, 3600);
+        const verificationLink = `${this.configService.get('PROD_URL')}/auth/verify-email?token=${token}`;
+        await this.mailService.sendEmail(email, 'Verify Your Email Address', `<h1>Email Verification</h1><p>Please click the link below to verify your email address:</p><a href="${verificationLink}">${verificationLink}</a>`);
+        this.logger.log(`Verification email sent to ${email}`);
+    }
+    async verifyEmail(token) {
+        const userId = await this.redisService.get(`email_verification:${token}`);
+        if (!userId) {
+            throw new common_1.BadRequestException('Invalid or expired verification token');
+        }
+        await this.userService.updateUser(userId, { isEmailVerified: true });
+        await this.redisService.del(`email_verification:${token}`);
+        this.logger.log(`Email verified for user ${userId}`);
     }
     async register(payload) {
         const { email, password, firstName, lastName, phoneNumber } = payload;
@@ -75,6 +98,7 @@ let AuthService = AuthService_1 = class AuthService {
             phoneNumber,
         });
         const token = await this.tokenService.generateAuthToken(user.id);
+        await this.sendVerificationEmailLink(user.id, user.email);
         this.logger.log(`User registered successfully: ${user.id}`);
         return {
             user: {
@@ -110,6 +134,8 @@ exports.AuthService = AuthService = AuthService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [user_service_1.UserService,
         config_1.ConfigService,
-        token_service_1.TokenService])
+        token_service_1.TokenService,
+        mail_service_1.MailService,
+        redis_service_1.RedisService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

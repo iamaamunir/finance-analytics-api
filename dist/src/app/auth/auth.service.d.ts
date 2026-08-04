@@ -2,12 +2,18 @@ import { ConfigService } from '@nestjs/config';
 import { UserService } from "../user/user.service";
 import { TokenService } from "../../lib/token/token.service";
 import { RegisterUserDTO, LoginUserDTO } from './dto/auth.dto';
+import { MailService } from "../../common/mail/mail.service";
+import { RedisService } from "../../common/redis/redis.service";
 export declare class AuthService {
     private readonly userService;
     private readonly configService;
     private readonly tokenService;
+    private readonly mailService;
+    private readonly redisService;
     private readonly logger;
-    constructor(userService: UserService, configService: ConfigService, tokenService: TokenService);
+    constructor(userService: UserService, configService: ConfigService, tokenService: TokenService, mailService: MailService, redisService: RedisService);
+    sendVerificationEmailLink(userId: string, email: string): Promise<void>;
+    verifyEmail(token: string): Promise<void>;
     register(payload: RegisterUserDTO): Promise<{
         user: {
             hasPassword: boolean;

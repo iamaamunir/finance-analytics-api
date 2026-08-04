@@ -76,16 +76,8 @@ export class AuthService {
       phoneNumber,
     });
 
-    await this.sendVerificationEmailLink(user.id, user.email);
-
     const token = await this.tokenService.generateAuthToken(user.id);
-
-    await this.mailService.sendEmail(
-      user.email,
-      'Welcome to Personal Finance App',
-      `<h1>Welcome ${user.firstName} ${user.lastName}</h1><p>Thank you for registering with us. Your account has been created successfully.</p>`,
-    );
-
+    await this.sendVerificationEmailLink(user.id, user.email);
     this.logger.log(`User registered successfully: ${user.id}`);
 
     return {

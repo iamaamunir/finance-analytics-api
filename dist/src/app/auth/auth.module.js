@@ -10,16 +10,18 @@ exports.AuthModule = void 0;
 const common_1 = require("@nestjs/common");
 const auth_controller_1 = require("./auth.controller");
 const auth_service_1 = require("./auth.service");
+const mail_service_1 = require("../../common/mail/mail.service");
 const user_module_1 = require("../user/user.module");
 const token_module_1 = require("../../lib/token/token.module");
+const mail_module_1 = require("../../common/mail/mail.module");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
         controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService],
-        imports: [user_module_1.UserModule, token_module_1.TokenModule],
+        providers: [auth_service_1.AuthService, mail_service_1.MailService],
+        imports: [user_module_1.UserModule, token_module_1.TokenModule, mail_module_1.MailModule],
     })
 ], AuthModule);
 //# sourceMappingURL=auth.module.js.map

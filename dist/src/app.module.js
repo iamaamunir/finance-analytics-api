@@ -14,6 +14,8 @@ const auth_module_1 = require("./app/auth/auth.module");
 const user_module_1 = require("./app/user/user.module");
 const database_module_1 = require("./common/database/database.module");
 const config_1 = require("@nestjs/config");
+const redis_module_1 = require("./common/redis/redis.module");
+const mail_module_1 = require("./common/mail/mail.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -24,6 +26,8 @@ exports.AppModule = AppModule = __decorate([
             auth_module_1.AuthModule,
             user_module_1.UserModule,
             database_module_1.DatabaseModule,
+            redis_module_1.RedisModule,
+            mail_module_1.MailModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

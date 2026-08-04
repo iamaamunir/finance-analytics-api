@@ -39,4 +39,22 @@ export declare class UserService {
         twoFactorEnabled: boolean;
         twoFactorSecret: string | null;
     } | null>;
+    updateUser(userId: string, updateUserDto: any): Promise<{
+        email: string;
+        firstName: string;
+        lastName: string;
+        phoneNumber: string | null;
+        password: string;
+        id: string;
+        emailVerified: boolean;
+        role: import("generated/prisma/client").Role;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        failedLoginAttempts: number;
+        lockedUntil: Date | null;
+        lastLoginAt: Date | null;
+        twoFactorEnabled: boolean;
+        twoFactorSecret: string | null;
+    }>;
 }
