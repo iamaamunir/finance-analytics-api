@@ -57,11 +57,11 @@ export class AuthService {
   async register(payload: RegisterUserDTO) {
     const { email, password, firstName, lastName, phoneNumber } = payload;
     // check if email exists
-    // const checkEmail = await this.userService.findUserByEmail(email);
+    const checkEmail = await this.userService.findUserByEmail(email);
 
-    // if (checkEmail) {
-    //   throw new BadRequestException('Email already exists');
-    // }
+    if (checkEmail) {
+      throw new BadRequestException('Email already exists');
+    }
 
     const hashedPassword = bcrypt.hashSync(
       password,
