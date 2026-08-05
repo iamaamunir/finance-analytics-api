@@ -9,11 +9,11 @@ export declare class TokenService {
     private readonly jwtService;
     constructor(configService: ConfigService, databaseService: DatabaseService, jwtService: JwtService);
     saveToken(payload: SaveTokenDto): Promise<{
-        userId: string;
-        type: TokenType;
         token: string;
         expiresAt: Date;
         blackList: boolean;
+        type: TokenType;
+        userId: string;
     }>;
     generateAuthToken(userId: string): Promise<{
         access: {

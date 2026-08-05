@@ -63,4 +63,5 @@ export declare class AuthController {
             };
         };
     }>;
+    verifyEmail(token: string): Promise<void>;
 }

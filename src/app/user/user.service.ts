@@ -17,6 +17,7 @@ export class UserService {
   async updateUser(userId: string, updateUserDto: any) {
     return await this.databaseService.user.update({
       where: { id: userId },
+      // TODO: Fix the type of updateUserDto to match Prisma.UserUpdateInput
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data: updateUserDto,
     });

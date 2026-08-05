@@ -18,6 +18,7 @@ export class AuthController {
 
   @Get('verify-email')
   verifyEmail(@Query('token') token: string) {
+    console.log('token', token);
     return this.authService.verifyEmail(token);
   }
 }

@@ -42,12 +42,13 @@ export class AuthService {
 
   async verifyEmail(token: string) {
     const userId = await this.redisService.get(`email_verification:${token}`);
+    console.log('userId', userId);
 
     if (!userId) {
       throw new BadRequestException('Invalid or expired verification token');
     }
 
-    await this.userService.updateUser(userId, { isEmailVerified: true });
+    await this.userService.updateUser(userId, { emailVerified: true });
 
     await this.redisService.del(`email_verification:${token}`);
 
