@@ -17,13 +17,13 @@ export declare class AuthService {
     register(payload: RegisterUserDTO): Promise<{
         user: {
             hasPassword: boolean;
-            id: string;
             email: string;
-            emailVerified: boolean;
             firstName: string;
             lastName: string;
             phoneNumber: string | null;
-            role: import("../../../generated/prisma/enums").Role;
+            id: string;
+            emailVerified: boolean;
+            role: import("generated/prisma/enums").Role;
             isActive: boolean;
             createdAt: Date;
             updatedAt: Date;
@@ -47,13 +47,13 @@ export declare class AuthService {
     login(payload: LoginUserDTO): Promise<{
         user: {
             hasPassword: boolean;
-            id: string;
             email: string;
-            emailVerified: boolean;
             firstName: string;
             lastName: string;
             phoneNumber: string | null;
-            role: import("../../../generated/prisma/enums").Role;
+            id: string;
+            emailVerified: boolean;
+            role: import("generated/prisma/enums").Role;
             isActive: boolean;
             createdAt: Date;
             updatedAt: Date;
@@ -63,6 +63,18 @@ export declare class AuthService {
             twoFactorEnabled: boolean;
             twoFactorSecret: string | null;
         };
+        token: {
+            access: {
+                token: string;
+                expires: Date;
+            };
+            refresh: {
+                token: string;
+                expires: Date;
+            };
+        };
+    }>;
+    refreshTokenAuth(refreshToken: string): Promise<{
         token: {
             access: {
                 token: string;

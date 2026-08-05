@@ -1,7 +1,12 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
-
+import { TokenType } from 'generated/prisma/enums';
 import { UserService } from 'src/app/user/user.service';
 import { TokenService } from 'src/lib/token/token.service';
 import { RegisterUserDTO, LoginUserDTO } from './dto/auth.dto';
@@ -114,6 +119,33 @@ export class AuthService {
         ...exclude(user, ['password']),
         hasPassword: !!user.password,
       },
+      token,
+    };
+  }
+
+  async refreshTokenAuth(refreshToken: string) {
+    const refreshTokenPayload = await this.tokenService.verifyToken(
+      refreshToken,
+      TokenType.REFRESH,
+    );
+
+    if (!refreshTokenPayload) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const userId = refreshTokenPayload.userId;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    await this.tokenService.deleteToken(refreshToken, true, TokenType.REFRESH);
+
+    const token = await this.tokenService.generateAuthToken(userId);
+
+    this.logger.log(`Token refreshed successfully for user: ${userId}`);
+
+    return {
       token,
     };
   }

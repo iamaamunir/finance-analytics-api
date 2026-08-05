@@ -4,13 +4,13 @@ export declare class UserService {
     private readonly databaseService;
     constructor(databaseService: DatabaseService);
     createUser(createUserDto: Prisma.UserCreateInput): Promise<{
-        id: string;
         email: string;
-        emailVerified: boolean;
         firstName: string;
         lastName: string;
         phoneNumber: string | null;
         password: string;
+        id: string;
+        emailVerified: boolean;
         role: import("generated/prisma/client").Role;
         isActive: boolean;
         createdAt: Date;
@@ -22,13 +22,13 @@ export declare class UserService {
         twoFactorSecret: string | null;
     }>;
     findUserByEmail(email: string): Promise<{
-        id: string;
         email: string;
-        emailVerified: boolean;
         firstName: string;
         lastName: string;
         phoneNumber: string | null;
         password: string;
+        id: string;
+        emailVerified: boolean;
         role: import("generated/prisma/client").Role;
         isActive: boolean;
         createdAt: Date;
@@ -40,13 +40,13 @@ export declare class UserService {
         twoFactorSecret: string | null;
     } | null>;
     updateUser(userId: string, updateUserDto: any): Promise<{
-        id: string;
         email: string;
-        emailVerified: boolean;
         firstName: string;
         lastName: string;
         phoneNumber: string | null;
         password: string;
+        id: string;
+        emailVerified: boolean;
         role: import("generated/prisma/client").Role;
         isActive: boolean;
         createdAt: Date;

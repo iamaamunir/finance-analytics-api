@@ -20,6 +20,14 @@ let JwtService = class JwtService {
     generateToken(payload, options) {
         return this.jwtService.sign(payload, { ...options, algorithm: 'HS256' });
     }
+    verifyToken(token) {
+        try {
+            return this.jwtService.verify(token);
+        }
+        catch (error) {
+            throw new common_1.UnauthorizedException('Invalid token');
+        }
+    }
 };
 exports.JwtService = JwtService;
 exports.JwtService = JwtService = __decorate([

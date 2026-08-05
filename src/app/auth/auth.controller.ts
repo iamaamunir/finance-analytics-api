@@ -21,4 +21,9 @@ export class AuthController {
     console.log('token', token);
     return this.authService.verifyEmail(token);
   }
+
+  @Post('refresh-token')
+  async refreshToken(@Body('refreshToken') refreshToken: string) {
+    return await this.authService.refreshTokenAuth(refreshToken);
+  }
 }

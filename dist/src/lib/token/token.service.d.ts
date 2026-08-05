@@ -25,4 +25,12 @@ export declare class TokenService {
             expires: Date;
         };
     }>;
+    verifyToken(token: string, type: TokenType): Promise<{
+        token: string;
+        expiresAt: Date;
+        blackList: boolean;
+        type: TokenType;
+        userId: string;
+    }>;
+    deleteToken(token: string, blackList: boolean, tokenType: TokenType): Promise<void>;
 }

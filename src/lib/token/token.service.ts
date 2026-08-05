@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
+  NotFoundException,
   // NotFoundException,
   // UnauthorizedException,
 } from '@nestjs/common';
@@ -12,12 +13,12 @@ import { DatabaseService } from 'src/common/database/database.service';
 import { ConfigService } from '@nestjs/config';
 import ms from 'ms';
 
-// type JwtTokenPayload = {
-//   userId: number;
-//   type: TokenType;
-//   iat: number;
-//   exp: number;
-// };
+type JwtTokenPayload = {
+  userId: string;
+  type: TokenType;
+  iat: number;
+  exp: number;
+};
 
 @Injectable()
 export class TokenService {
@@ -83,5 +84,47 @@ export class TokenService {
         expires: refreshExpiresAt,
       },
     };
+  }
+
+  async verifyToken(token: string, type: TokenType) {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+    const payload = this.jwtService.verifyToken(token) as JwtTokenPayload;
+    const tokenRecord = await this.databaseService.token.findFirst({
+      where: {
+        token,
+        type,
+        blackList: false,
+        userId: payload.userId,
+      },
+    });
+
+    if (!tokenRecord) {
+      throw new NotFoundException('Token not found');
+    }
+
+    await this.databaseService.token.update({
+      where: { token },
+      data: { blackList: true },
+    });
+
+    return tokenRecord;
+  }
+
+  async deleteToken(token: string, blackList: boolean, tokenType: TokenType) {
+    const tokenRecord = await this.databaseService.token.findFirst({
+      where: {
+        token,
+        type: tokenType,
+        blackList,
+      },
+    });
+
+    if (!tokenRecord) throw new NotFoundException('Token not found');
+
+    await this.databaseService.token.delete({
+      where: { token },
+    });
+
+    return;
   }
 }

@@ -70,6 +70,40 @@ let TokenService = class TokenService {
             },
         };
     }
+    async verifyToken(token, type) {
+        const payload = this.jwtService.verifyToken(token);
+        const tokenRecord = await this.databaseService.token.findFirst({
+            where: {
+                token,
+                type,
+                blackList: false,
+                userId: payload.userId,
+            },
+        });
+        if (!tokenRecord) {
+            throw new common_1.NotFoundException('Token not found');
+        }
+        await this.databaseService.token.update({
+            where: { token },
+            data: { blackList: true },
+        });
+        return tokenRecord;
+    }
+    async deleteToken(token, blackList, tokenType) {
+        const tokenRecord = await this.databaseService.token.findFirst({
+            where: {
+                token,
+                type: tokenType,
+                blackList,
+            },
+        });
+        if (!tokenRecord)
+            throw new common_1.NotFoundException('Token not found');
+        await this.databaseService.token.delete({
+            where: { token },
+        });
+        return;
+    }
 };
 exports.TokenService = TokenService;
 exports.TokenService = TokenService = __decorate([
