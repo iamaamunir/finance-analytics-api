@@ -14,7 +14,7 @@ import { exclude } from 'src/common/utils/exclude-fields';
 import { MailService } from 'src/common/mail/mail.service';
 import * as crypto from 'crypto';
 import { RedisService } from 'src/common/redis/redis.service';
-
+import { DatabaseService } from 'src/common/database/database.service';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name, { timestamp: true });
@@ -25,12 +25,17 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly mailService: MailService,
     private readonly redisService: RedisService,
+    private readonly databaseService: DatabaseService,
   ) {}
 
   async sendVerificationEmailLink(userId: string, email: string) {
     const token = crypto.randomBytes(32).toString('hex');
 
     await this.redisService.set(`email_verification:${token}`, userId, 3600); // 1 hour expiration
+
+    this.logger.log(
+      `Verification token generated for user ${userId}: ${token}`,
+    );
 
     const verificationLink = `${this.configService.get(
       'PROD_URL',
@@ -148,5 +153,11 @@ export class AuthService {
     return {
       token,
     };
+  }
+
+  async logout(refreshToken: string) {
+    await this.tokenService.deleteToken(refreshToken, false, TokenType.REFRESH);
+
+    this.logger.log(`User logged out successfully`);
   }
 }

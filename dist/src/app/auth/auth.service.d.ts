@@ -4,25 +4,27 @@ import { TokenService } from "../../lib/token/token.service";
 import { RegisterUserDTO, LoginUserDTO } from './dto/auth.dto';
 import { MailService } from "../../common/mail/mail.service";
 import { RedisService } from "../../common/redis/redis.service";
+import { DatabaseService } from "../../common/database/database.service";
 export declare class AuthService {
     private readonly userService;
     private readonly configService;
     private readonly tokenService;
     private readonly mailService;
     private readonly redisService;
+    private readonly databaseService;
     private readonly logger;
-    constructor(userService: UserService, configService: ConfigService, tokenService: TokenService, mailService: MailService, redisService: RedisService);
+    constructor(userService: UserService, configService: ConfigService, tokenService: TokenService, mailService: MailService, redisService: RedisService, databaseService: DatabaseService);
     sendVerificationEmailLink(userId: string, email: string): Promise<void>;
     verifyEmail(token: string): Promise<void>;
     register(payload: RegisterUserDTO): Promise<{
         user: {
             hasPassword: boolean;
+            id: string;
             email: string;
+            emailVerified: boolean;
             firstName: string;
             lastName: string;
             phoneNumber: string | null;
-            id: string;
-            emailVerified: boolean;
             role: import("generated/prisma/enums").Role;
             isActive: boolean;
             createdAt: Date;
@@ -47,12 +49,12 @@ export declare class AuthService {
     login(payload: LoginUserDTO): Promise<{
         user: {
             hasPassword: boolean;
+            id: string;
             email: string;
+            emailVerified: boolean;
             firstName: string;
             lastName: string;
             phoneNumber: string | null;
-            id: string;
-            emailVerified: boolean;
             role: import("generated/prisma/enums").Role;
             isActive: boolean;
             createdAt: Date;
@@ -86,4 +88,5 @@ export declare class AuthService {
             };
         };
     }>;
+    logout(refreshToken: string): Promise<void>;
 }
